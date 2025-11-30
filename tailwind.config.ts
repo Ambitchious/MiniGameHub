@@ -81,11 +81,18 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        game: {
+          blue: "hsl(var(--game-blue) / <alpha-value>)",
+          red: "hsl(var(--game-red) / <alpha-value>)",
+          green: "hsl(var(--game-green) / <alpha-value>)",
+          yellow: "hsl(var(--game-yellow) / <alpha-value>)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
+        game: ["'Press Start 2P'", "cursive"],
       },
       keyframes: {
         "accordion-down": {
@@ -96,10 +103,25 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "pad-flash": {
+          "0%, 100%": { filter: "brightness(1)" },
+          "50%": { filter: "brightness(1.5)" },
+        },
+        "pulse-glow": {
+          "0%, 100%": { boxShadow: "0 0 20px rgba(255, 255, 255, 0.3)" },
+          "50%": { boxShadow: "0 0 40px rgba(255, 255, 255, 0.6)" },
+        },
+        "slide-up": {
+          "0%": { transform: "translateY(20px)", opacity: "0" },
+          "100%": { transform: "translateY(0)", opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pad-flash": "pad-flash 0.3s ease-in-out",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+        "slide-up": "slide-up 0.3s ease-out",
       },
     },
   },
