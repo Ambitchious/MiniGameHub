@@ -1,39 +1,16 @@
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { GameCard } from "@/components/GameCard";
 import { Gamepad2, Grid3X3, Timer, Play, Trophy, Keyboard, Eye, Volume2 } from "lucide-react";
 import heroImage from "@assets/generated_images/retro_gaming_hero_background.png";
+import type { Game } from "@shared/schema";
 
-// todo: remove mock functionality
-const games = [
-  {
-    id: "simon",
-    title: "Simon Says",
-    description: "Test your memory by repeating increasingly longer sequences of colors and sounds.",
-    icon: Gamepad2,
-    difficulty: "Medium" as const,
-    playUrl: "/play",
-    comingSoon: false,
-  },
-  {
-    id: "memory",
-    title: "Memory Match",
-    description: "Find matching pairs of cards in this classic memory game. Train your brain!",
-    icon: Grid3X3,
-    difficulty: "Easy" as const,
-    playUrl: "/memory",
-    comingSoon: true,
-  },
-  {
-    id: "reaction",
-    title: "Reaction Timer",
-    description: "Test your reflexes! Click as fast as you can when the color changes.",
-    icon: Timer,
-    difficulty: "Hard" as const,
-    playUrl: "/reaction",
-    comingSoon: true,
-  },
-];
+const iconMap: Record<string, typeof Gamepad2> = {
+  simon: Gamepad2,
+  memory: Grid3X3,
+  reaction: Timer,
+};
 
 const features = [
   {
@@ -59,6 +36,10 @@ const features = [
 ];
 
 export default function LandingPage() {
+  const { data: games = [] } = useQuery<Game[]>({
+    queryKey: ["/api/games"],
+  });
+
   return (
     <div className="min-h-screen">
       <section 
@@ -112,7 +93,16 @@ export default function LandingPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {games.map((game) => (
-              <GameCard key={game.id} {...game} />
+              <GameCard
+                key={game.id}
+                id={game.id}
+                title={game.name}
+                description={game.description}
+                icon={iconMap[game.id] || Gamepad2}
+                difficulty={game.difficulty as "Easy" | "Medium" | "Hard"}
+                playUrl={`/${game.id === "simon" ? "play" : game.id}`}
+                comingSoon={!game.available}
+              />
             ))}
           </div>
         </div>

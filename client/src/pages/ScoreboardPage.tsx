@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { GameHeader } from "@/components/GameHeader";
 import { Scoreboard } from "@/components/Scoreboard";
 import { Button } from "@/components/ui/button";
@@ -10,37 +11,38 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RefreshCw } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
+import type { Score } from "@shared/schema";
 
-// todo: remove mock functionality - fetch from /api/scores
-const mockScores = [
-  { id: "1", rank: 1, playerName: "GameMaster99", score: 2450, level: 15, date: "Nov 29" },
-  { id: "2", rank: 2, playerName: "SimonPro", score: 2100, level: 13, date: "Nov 28" },
-  { id: "3", rank: 3, playerName: "MemoryKing", score: 1890, level: 12, date: "Nov 28" },
-  { id: "4", rank: 4, playerName: "Player123", score: 1650, level: 11, date: "Nov 27" },
-  { id: "5", rank: 5, playerName: "CoolGamer", score: 1400, level: 10, date: "Nov 27" },
-  { id: "6", rank: 6, playerName: "SpeedRunner", score: 1200, level: 9, date: "Nov 26" },
-  { id: "7", rank: 7, playerName: "QuickFingers", score: 980, level: 8, date: "Nov 26" },
-  { id: "8", rank: 8, playerName: "MemoryChamp", score: 850, level: 7, date: "Nov 25" },
-  { id: "9", rank: 9, playerName: "GameNovice", score: 720, level: 6, date: "Nov 25" },
-  { id: "10", rank: 10, playerName: "NewPlayer", score: 550, level: 5, date: "Nov 24" },
-];
+interface RankedScore extends Score {
+  rank: number;
+}
 
 export default function ScoreboardPage() {
   const [selectedGame, setSelectedGame] = useState("simon");
-  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const { data: scores = [], isLoading, isRefetching } = useQuery<RankedScore[]>({
+    queryKey: ["/api/scores", selectedGame],
+    queryFn: async () => {
+      const response = await fetch(`/api/scores?gameId=${selectedGame}&limit=10`);
+      if (!response.ok) throw new Error("Failed to fetch scores");
+      return response.json();
+    },
+  });
 
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    // todo: remove mock functionality - should refetch from API
-    setTimeout(() => {
-      setIsRefreshing(false);
-      console.log("Scores refreshed");
-    }, 500);
+    queryClient.invalidateQueries({ queryKey: ["/api/scores", selectedGame] });
   };
 
   const currentPlayerName = localStorage.getItem("playerName") || "";
-  const scoresWithCurrentUser = mockScores.map((score) => ({
-    ...score,
+  
+  const formattedScores = scores.map((score) => ({
+    id: score.id,
+    rank: score.rank,
+    playerName: score.playerName,
+    score: score.score,
+    level: score.level,
+    date: new Date(score.timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
     isCurrentUser: score.playerName === currentPlayerName,
   }));
 
@@ -72,19 +74,25 @@ export default function ScoreboardPage() {
             <Button
               variant="outline"
               onClick={handleRefresh}
-              disabled={isRefreshing}
+              disabled={isLoading || isRefetching}
               data-testid="button-refresh"
             >
-              <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+              <RefreshCw className={`mr-2 h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />
               Refresh
             </Button>
           </div>
 
-          <Scoreboard 
-            scores={scoresWithCurrentUser} 
-            title="Simon Says - Top 10"
-            currentUserName={currentPlayerName}
-          />
+          {isLoading ? (
+            <div className="text-center py-12 text-muted-foreground">
+              Loading scores...
+            </div>
+          ) : (
+            <Scoreboard 
+              scores={formattedScores} 
+              title="Simon Says - Top 10"
+              currentUserName={currentPlayerName}
+            />
+          )}
         </div>
       </main>
     </div>

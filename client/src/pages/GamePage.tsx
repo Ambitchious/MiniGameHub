@@ -13,6 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function GamePage() {
   const [showScoreDialog, setShowScoreDialog] = useState(false);
@@ -21,6 +23,27 @@ export default function GamePage() {
     return localStorage.getItem("playerName") || "";
   });
   const { toast } = useToast();
+
+  const submitScoreMutation = useMutation({
+    mutationFn: async (data: { playerName: string; score: number; level: number; gameId: string }) => {
+      const response = await apiRequest("POST", "/api/scores", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Score submitted!",
+        description: `You scored ${lastScore.score} points at level ${lastScore.level}.`,
+      });
+      setShowScoreDialog(false);
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to submit score",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleGameEnd = useCallback((score: number, level: number) => {
     setLastScore({ score, level });
@@ -41,22 +64,13 @@ export default function GamePage() {
 
     localStorage.setItem("playerName", playerName);
     
-    // todo: remove mock functionality - this should POST to /api/scores
-    console.log("Submitting score:", {
-      playerName,
+    submitScoreMutation.mutate({
+      playerName: playerName.trim(),
       score: lastScore.score,
       level: lastScore.level,
       gameId: "simon",
-      timestamp: new Date().toISOString(),
     });
-
-    toast({
-      title: "Score submitted!",
-      description: `You scored ${lastScore.score} points at level ${lastScore.level}.`,
-    });
-
-    setShowScoreDialog(false);
-  }, [playerName, lastScore, toast]);
+  }, [playerName, lastScore, toast, submitScoreMutation]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -101,12 +115,17 @@ export default function GamePage() {
             <Button
               variant="outline"
               onClick={() => setShowScoreDialog(false)}
+              disabled={submitScoreMutation.isPending}
               data-testid="button-skip-score"
             >
               Skip
             </Button>
-            <Button onClick={handleSubmitScore} data-testid="button-submit-score">
-              Submit Score
+            <Button 
+              onClick={handleSubmitScore} 
+              disabled={submitScoreMutation.isPending}
+              data-testid="button-submit-score"
+            >
+              {submitScoreMutation.isPending ? "Submitting..." : "Submit Score"}
             </Button>
           </DialogFooter>
         </DialogContent>
