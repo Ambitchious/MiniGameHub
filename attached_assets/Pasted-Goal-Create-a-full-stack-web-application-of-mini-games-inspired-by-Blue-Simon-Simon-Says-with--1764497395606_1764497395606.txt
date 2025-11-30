@@ -1,0 +1,68 @@
+Goal:
+Create a full-stack web application of mini-games inspired by “Blue Simon” (Simon Says) with a polished frontend (React) and a simple backend (Node/Express). The project should be production-ready with clear structure, docs and basic tests.
+
+Frontend requirements:
+- Tech: React (create-react-app or Vite), ES2020+, plain CSS or CSS modules (no CSS frameworks required; use CSS grid/flexbox for layout).
+- Pages/components:
+  - Landing / Home: game list, play buttons, short descriptions.
+  - Game Shell: header (logo), game menu, settings, footer (scoreboard link).
+  - SimonGame component:
+    - 4 color pads (blue, red, green, yellow). Each pad has hover, active, and disabled states.
+    - Play sequence: pads flash in order with sound. Include adjustable tempo and enable/disable sound.
+    - Modes: Normal (mistake repeats same level) and Strict (mistake resets to level 1).
+    - Keyboard controls: 1-4 map to pads; show focus outlines and ARIA attributes.
+    - Visual accessibility: high-contrast option and reduced-motion option.
+    - Display: current level, best score, current score, status messages.
+    - Smooth animations (CSS transitions) and short audio tones (generated via WebAudio API).
+  - Other mini-games (optional but scaffold): Memory Match, Reaction Timer.
+  - Scoreboard component: fetches top scores from backend and shows user ranking.
+- State & data:
+  - Use React hooks (useState, useEffect, useRef, custom hooks where appropriate).
+  - Store transient state in memory; persist user preferences in localStorage.
+- Build & tests:
+  - Provide basic unit tests for pure logic (e.g., sequence generation, score calc) using Jest/React Testing Library.
+  - Provide ESLint+Prettier config.
+
+Backend requirements:
+- Tech: Node.js + Express.
+- Endpoints:
+  - GET /api/games — returns available games and metadata.
+  - POST /api/scores — accepts {gameId, playerName, score, timestamp} — validate input.
+  - GET /api/scores?gameId=…&limit=10 — returns top scores for game.
+  - Optional: POST /api/auth/login (simple username-only or tokenless for demo).
+- Persistence:
+  - Use SQLite (with knex or better-sqlite3) or a lightweight JSON file (for demo). Provide migrations or initial seed.
+- Real-time (optional):
+  - If multiple players or live leaderboards desired, implement a WebSocket / Socket.IO route to push score updates to clients.
+- Security & validation:
+  - Basic input validation and rate limit middleware.
+- Tests:
+  - Minimal integration tests for endpoints (e.g., supertest).
+
+Integration & UX:
+- CORS enabled with safe defaults.
+- Client should poll or subscribe to leaderboard updates.
+- Graceful error handling UI (toasts or inline messages).
+- Responsiveness for mobile and desktop.
+- Accessibility: tabindex, role, aria-live for status messages.
+
+Developer experience:
+- Provide scripts: `npm run dev` (frontend + backend concurrently), `npm run build`, `npm run test`.
+- README with:
+  - Project overview & features
+  - Setup & run steps (Node 16+, npm install, env examples)
+  - How to run tests and build
+  - API docs (example requests/responses)
+  - Deployment hints (Heroku, Vercel for frontend + Railway/Render for backend)
+- Provide a minimal Dockerfile for backend and docker-compose for local dev (optional).
+
+Acceptance criteria:
+- The Simon game is playable, responsive, and stores high scores via the backend.
+- API returns and persists scores correctly; scoreboard updates after a game ends.
+- Keyboard and accessibility features are implemented.
+- Project runs locally using provided scripts and README instructions.
+
+Deliverables:
+- Complete repo scaffold with frontend and backend folders.
+- Working implementations for Simon game and scoreboard.
+- README, tests, and sample data/seed file.
